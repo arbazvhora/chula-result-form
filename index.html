@@ -373,6 +373,8 @@
     // every value again, so a mismatch is rejected, never saved wrong.
     var BOOT = {
       jamat: 'Kavme Bahavir Sunni Patni Jamat, Viramgam',
+      // Shown at the top of the page; the WhatsApp summary keeps the English.
+      jamatGu: 'કવ્મે બવાહીર સુન્ની પટણી જમાત, વિરમગામ',
       owner: '918140849154',
       standards: ['Nursery', 'Jr KG', 'Sr KG', '1', '2', '3', '4', '5', '6',
         '7', '8', '9', '10', '11', '12', 'Diploma', 'Graduation',
@@ -411,7 +413,7 @@
     };
     var OTHER = 'Other';
 
-    $('jamat').textContent = BOOT.jamat;
+    $('jamat').textContent = BOOT.jamatGu || BOOT.jamat;
     fill($('standard'), BOOT.standards);
     Array.prototype.forEach.call($('standard').options, function (o) {
       if (STD_LABEL[o.value]) o.textContent = STD_LABEL[o.value];
