@@ -42,6 +42,11 @@
       color: #c9a84c; font-weight: 700;
     }
     header h1 { margin: 6px 0 4px; font-size: 22px; }
+    header .event {
+      display: inline-block; margin: 4px 0 10px; padding: 6px 14px;
+      border: 1px solid #c9a84c; border-radius: 999px;
+      color: #f0d98c; font-size: 16px; font-weight: 700; line-height: 1.4;
+    }
     header p { margin: 0; font-size: 13px; color: #a8a8b3; }
     .card {
       background: var(--card);
@@ -168,6 +173,7 @@
   <header>
     <div class="over">Student Result</div>
     <h1 id="jamat"></h1>
+    <div class="event">વાર્ષિક ઇનામ વિતરણ કાર્યક્રમ 2026-2027</div>
     <p>Fill in your child's result. It takes about two minutes.</p>
   </header>
 
@@ -468,10 +474,10 @@
           form.style.display = 'none';
           $('closed').style.display = 'block';
           if (cfg.deadline) {
-            $('closedDate').textContent = 'છેલ્લી તારીખ / Last date: ' + dmyDate(cfg.deadline);
+            $('closedDate').textContent = 'છેલ્લી તારીખ / Last date: ' + dmyDate(cfg.deadline) + ', 11:59 PM';
           }
         } else if (cfg.deadline) {
-          $('deadline').textContent = '⏰ છેલ્લી તારીખ / Last date: ' + dmyDate(cfg.deadline);
+          $('deadline').textContent = '⏰ છેલ્લી તારીખ / Last date: ' + dmyDate(cfg.deadline) + ', 11:59 PM';
           $('deadline').style.display = 'block';
         }
       })
