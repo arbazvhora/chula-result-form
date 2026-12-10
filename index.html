@@ -373,7 +373,8 @@
     // every value again, so a mismatch is rejected, never saved wrong.
     var BOOT = {
       jamat: 'Kavme Bahavir Sunni Patni Jamat, Viramgam',
-      // Shown at the top of the page; the WhatsApp summary keeps the English.
+      // The Jamat's name as shown at the top of the page and in the WhatsApp
+      // summary; the rest of the summary stays in English.
       jamatGu: 'કવ્મે બવાહીર સુન્ની પટણી જમાત, વિરમગામ',
       owner: '918140849154',
       standards: ['Nursery', 'Jr KG', 'Sr KG', '1', '2', '3', '4', '5', '6',
@@ -763,7 +764,7 @@
         list.appendChild(div);
       });
 
-      var text = '*Student Result — ' + BOOT.jamat + '*\n\n' +
+      var text = '*Student Result — ' + (BOOT.jamatGu || BOOT.jamat) + '*\n\n' +
         'Ref: ' + r.ref + '\n' +
         'Submitted: ' + r.submittedLabel + '\n\n' +
         rows.map(function (row) { return row[0] + ': ' + row[1]; }).join('\n');
