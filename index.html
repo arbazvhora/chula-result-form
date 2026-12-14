@@ -209,9 +209,10 @@
           <div class="err">Enter your chula number.</div>
         </div>
         <div class="f" data-f="mobile">
-          <label for="mobile">Mobile No</label>
-          <input id="mobile" name="mobile" inputmode="numeric" maxlength="10" autocomplete="tel-national">
-          <div class="err">Enter 10 digits, or leave it blank.</div>
+          <label class="req" for="mobile">Mobile No</label>
+          <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national" required>
+          <div class="hint">10-digit mobile number, e.g. 98765 43210.</div>
+          <div class="err">સાચો 10 અંકનો મોબાઇલ નંબર લખો. (Enter a valid 10-digit mobile number.)</div>
         </div>
       </div>
 
@@ -526,10 +527,19 @@
     ['totalMarks', 'obtainedMarks'].forEach(function (id) {
       $(id).addEventListener('input', showPct);
     });
-    ['chulaNo', 'mobile'].forEach(function (id) {
-      $(id).addEventListener('input', function () {
-        this.value = this.value.replace(/\D/g, '');
-      });
+    $('chulaNo').addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '');
+    });
+    // A pasted "+91 98765 43210" or "098765 43210" becomes the 10 digits.
+    function cleanMobile(v) {
+      var d = String(v || '').replace(/\D/g, '');
+      if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+      if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+      return d.slice(0, 10);
+    }
+    function validMobile(v) { return /^[6-9]\d{9}$/.test(v); }
+    $('mobile').addEventListener('input', function () {
+      this.value = cleanMobile(this.value);
     });
     form.addEventListener('input', function (e) {
       var f = e.target.closest('.f');
@@ -647,7 +657,8 @@
     function check(d) {
       var bad = [];
       if (!d.chulaNo) bad.push('chulaNo');
-      if (d.mobile && d.mobile.length !== 10) bad.push('mobile');
+      d.mobile = cleanMobile(d.mobile);
+      if (!validMobile(d.mobile)) bad.push('mobile');
       if (!d.firstName) bad.push('firstName');
       if (!d.surname) bad.push('surname');
       if (!d.dob) bad.push('dob');
