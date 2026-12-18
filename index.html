@@ -120,6 +120,14 @@
       outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold);
     }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .seg { display: flex; gap: 8px; }
+    .seg label {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin: 0; padding: 10px 8px; border: 1px solid var(--line); border-radius: 10px;
+      font-weight: 600; cursor: pointer;
+    }
+    .seg input { width: auto; min-height: 0; margin: 0; }
+    .seg label:has(input:checked) { border-color: var(--gold, #c9a84c); background: #fff7e6; }
     .row > div { min-width: 0; }
     .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
     .err { font-size: 13px; color: var(--danger); margin-top: 4px; display: none; }
@@ -292,7 +300,41 @@
           <label for="school">School / college</label>
           <input id="school" name="school" maxlength="150" autocapitalize="words">
         </div>
-        <div class="row">
+        <div class="hint" id="marksOptional" style="display:none; margin-bottom:8px">Marks are optional for a special achievement (for example Hafiz). / ખાસ સિદ્ધિ માટે ગુણ લખવા જરૂરી નથી.</div>
+        <div class="f" data-f="resultType" id="typeBox" style="display:none">
+          <label class="req">Result type / પરિણામ શેમાં છે?</label>
+          <div class="seg">
+            <label><input type="radio" name="rtype" value="Marks" checked> Marks / ગુણ</label>
+            <label><input type="radio" name="rtype" value="CGPA"> CGPA / CPI</label>
+          </div>
+          <div class="hint">College results given as CGPA (e.g. 7.85): choose CGPA.</div>
+        </div>
+        <div id="cgpaBox" style="display:none">
+          <div class="row">
+            <div class="f" data-f="cgpa">
+              <label class="req" for="cgpa">CGPA / CPI</label>
+              <input id="cgpa" inputmode="decimal" maxlength="5" placeholder="e.g. 7.85">
+              <div class="err" id="cgpaErr">Enter the CGPA.</div>
+            </div>
+            <div class="f" data-f="cgpaScale">
+              <label class="req" for="cgpaScale">Out of</label>
+              <select id="cgpaScale"><option value="10">10</option><option value="6">6</option><option value="4">4</option></select>
+            </div>
+          </div>
+          <div class="hint" style="margin:-4px 0 8px">Final (cumulative) CGPA of the degree — not one semester's SGPA. / આખા કોર્સનો અંતિમ CGPA લખો.</div>
+          <div class="f" data-f="university">
+            <label class="req" for="university">University / યુનિવર્સિટી</label>
+            <select id="university"><option value="">Select</option></select>
+            <div class="err">Choose the university.</div>
+          </div>
+          <div class="f" data-f="certPercentage">
+            <label for="certPercentage">Percentage on marksheet / conversion certificate</label>
+            <input id="certPercentage" inputmode="decimal" maxlength="6" placeholder="Optional, e.g. 78.40">
+            <div class="hint">જો માર્કશીટ અથવા યુનિવર્સિટીના કન્વર્ઝન સર્ટિફિકેટ પર ટકાવારી લખી હોય તો અહીં લખો. (If the marksheet or the university's conversion certificate shows a percentage, enter it.)</div>
+            <div class="err">Enter a percentage from 0 to 100, or leave it blank.</div>
+          </div>
+        </div>
+        <div class="row" id="marksRow">
           <div class="f" data-f="totalMarks">
             <label class="req" for="totalMarks">Total marks</label>
             <input id="totalMarks" name="totalMarks" inputmode="decimal" maxlength="7" required>
@@ -304,7 +346,8 @@
             <div class="err" id="obtainedErr">Enter the marks obtained.</div>
           </div>
         </div>
-        <div class="pct"><span>Percentage</span><strong id="pct">—</strong></div>
+        <div class="pct"><span id="pctLabel">Percentage</span><strong id="pct">—</strong></div>
+        <div class="hint" id="pctNote" style="display:none; margin-top:-6px">Approximate. The Jamat converts CGPA by the university's rule; a percentage from the certificate is used as is.</div>
         <div class="f" data-f="remarks">
           <label for="remarks">Remarks</label>
           <textarea id="remarks" name="remarks" maxlength="300" placeholder="Grade, rank, anything else (optional)"></textarea>
@@ -393,7 +436,7 @@
       owner: '918140849154',
       standards: ['Nursery', 'Jr KG', 'Sr KG', '1', '2', '3', '4', '5', '6',
         '7', '8', '9', '10', '11', '12', 'Diploma', 'Graduation',
-        'Post Graduation', 'Other'],
+        'Post Graduation', 'Special', 'Other'],
       genders: ['Male', 'Female'],
       years: academicYears()
     };
@@ -417,14 +460,28 @@
     var STREAMS = {
       '11': ['Science', 'General'],
       '12': ['Science', 'General'],
-      'Graduation': ['B.Com', 'B.Sc', 'B.A.', 'BBA', 'BCA', 'B.E. / B.Tech',
-        'B.Pharm', 'MBBS', 'BDS', 'B.Ed'],
-      'Post Graduation': ['M.Com', 'M.Sc', 'M.A.', 'MBA', 'MCA',
-        'M.E. / M.Tech', 'M.Pharm', 'MD / MS', 'M.Ed']
+      'Diploma': ['Mechanical', 'Civil', 'Electrical', 'Computer',
+        'Information Technology', 'Electronics & Communication', 'Chemical',
+        'Automobile', 'Pharmacy (D.Pharm)'],
+      // Grouped by faculty, as the app lists them: Science & Technology,
+      // Medical & Health, Commerce & Management, Arts, Law, Education.
+      'Graduation': ['B.Sc', 'B.E. / B.Tech', 'BCA', 'B.Arch', 'BDS',
+        'BHMS', 'BAMS', 'B.Pharm', 'B.Sc Nursing', 'BPT', 'B.Com', 'BBA',
+        'B.A.', 'LLB', 'B.Ed'],
+      'Post Graduation': ['M.Sc', 'M.E. / M.Tech', 'MCA', 'M.Pharm',
+        'M.Sc Nursing', 'MPT', 'M.Com', 'MBA', 'M.A.', 'MSW', 'LLM', 'M.Ed'],
+      // Everyone listed gets the special medal, unranked; marks optional.
+      'Special': ['MBBS', 'MD / MS', 'CA', 'CS', 'CMA', 'IAS', 'IPS', 'GPSC',
+        'PhD', 'Hafiz']
     };
+    // Mirrors Universities.all in the app and UNIVERSITIES in Code.gs.
+    var UNIVERSITIES = ['GTU', 'Gujarat University', 'VNSGU',
+      'Saurashtra University', 'HNGU', 'Sardar Patel University', 'MSU Baroda',
+      'Other'];
     var STD_LABEL = {
       'Graduation': 'Graduation (Bachelor)',
-      'Post Graduation': 'Post Graduation (Master)'
+      'Post Graduation': 'Post Graduation (Master)',
+      'Special': 'Special achievement (MBBS, CA, IAS, Hafiz…)'
     };
     var OTHER = 'Other';
 
@@ -434,7 +491,37 @@
       if (STD_LABEL[o.value]) o.textContent = STD_LABEL[o.value];
     });
 
-    function isDegree(std) { return std === 'Graduation' || std === 'Post Graduation'; }
+    // College standards: a course or branch from a list plus "Other", and
+    // the result may be a CGPA.
+    function isDegree(std) {
+      return std === 'Diploma' || std === 'Graduation' ||
+        std === 'Post Graduation' || std === 'Special';
+    }
+    // A special achievement (Hafiz, IAS…) may have no marks at all.
+    function marksOptional(std) { return std === 'Special'; }
+    fill($('university'), UNIVERSITIES);
+
+    function isCgpa() {
+      var r = document.querySelector('input[name=rtype]:checked');
+      return isDegree($('standard').value) && r && r.value === 'CGPA';
+    }
+
+    /** Shows the CGPA fields or the marks fields, as the choice says. */
+    function showType() {
+      var college = isDegree($('standard').value);
+      $('typeBox').style.display = college ? 'block' : 'none';
+      var cgpa = isCgpa();
+      $('cgpaBox').style.display = cgpa ? 'block' : 'none';
+      $('marksRow').style.display = cgpa ? 'none' : '';
+      $('pctLabel').textContent = cgpa ? 'Percentage (approx.)' : 'Percentage';
+      $('pctNote').style.display = cgpa ? 'block' : 'none';
+      $('marksOptional').style.display =
+        marksOptional($('standard').value) ? 'block' : 'none';
+      showPct();
+    }
+    document.querySelectorAll('input[name=rtype]').forEach(function (r) {
+      r.addEventListener('change', showType);
+    });
 
     function showStreams() {
       var std = $('standard').value;
@@ -443,6 +530,7 @@
       sel.length = 1; // keep "Select"
       $('streamOther').value = '';
       $('streamOther').style.display = 'none';
+      showType();
       if (!list) { $('streamBox').style.display = 'none'; return; }
       list.forEach(function (v) {
         var o = document.createElement('option');
@@ -455,8 +543,12 @@
         o.textContent = 'Other (type it)';
         sel.appendChild(o);
       }
-      $('streamLabel').textContent = isDegree(std) ? 'Course' : 'Stream';
-      $('streamErr').textContent = isDegree(std) ? 'Choose or type the course.' : 'Choose Science or General.';
+      $('streamLabel').textContent = std === 'Diploma' ? 'Branch'
+        : std === 'Special' ? 'Achievement / સિદ્ધિ'
+        : isDegree(std) ? 'Course' : 'Stream';
+      $('streamErr').textContent = std === 'Diploma' ? 'Choose or type the branch.'
+        : std === 'Special' ? 'Choose or type the achievement.'
+        : isDegree(std) ? 'Choose or type the course.' : 'Choose Science or General.';
       $('streamBox').style.display = 'block';
     }
     $('standard').addEventListener('change', showStreams);
@@ -514,6 +606,17 @@
     }
 
     function pct() {
+      if (isCgpa()) {
+        var cert = num($('certPercentage').value);
+        if (cert > 0 && cert <= 100) return cert;
+        var c = num($('cgpa').value), s = num($('cgpaScale').value);
+        if (!(c > 0 && s > 0 && c <= s)) return null;
+        // The app's default rules: GTU (CGPA − 0.5) × 10, others ÷ scale × 100.
+        var v = $('university').value === 'GTU'
+          ? (c / s * 10 - 0.5) * 10
+          : c / s * 100;
+        return Math.round(Math.max(0, Math.min(100, v)) * 100) / 100;
+      }
       var t = num($('totalMarks').value), o = num($('obtainedMarks').value);
       if (t > 0 && o >= 0 && o <= t) return Math.round(o / t * 10000) / 100;
       return null;
@@ -524,8 +627,11 @@
       $('pct').textContent = p === null ? '—' : p + '%';
     }
 
-    ['totalMarks', 'obtainedMarks'].forEach(function (id) {
+    ['totalMarks', 'obtainedMarks', 'cgpa', 'certPercentage'].forEach(function (id) {
       $(id).addEventListener('input', showPct);
+    });
+    ['cgpaScale', 'university'].forEach(function (id) {
+      $(id).addEventListener('change', showPct);
     });
     $('chulaNo').addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '');
@@ -649,6 +755,7 @@
     function data() {
       var out = {};
       Array.prototype.forEach.call(form.elements, function (el) {
+        if (el.type === 'radio' && !el.checked) return;
         if (el.name) out[el.name] = el.value.trim();
       });
       return out;
@@ -671,13 +778,32 @@
           'અસલ માર્કશીટ અપલોડ કરો. (Upload the original marksheet.)';
         bad.push('marksheet');
       }
-      var t = num(d.totalMarks), o = num(d.obtainedMarks);
-      if (!(t > 0)) bad.push('totalMarks');
-      $('obtainedErr').textContent = 'Enter the marks obtained.';
-      if (!(o >= 0)) bad.push('obtainedMarks');
-      else if (t > 0 && o > t) {
-        $('obtainedErr').textContent = 'Cannot be more than total marks.';
-        bad.push('obtainedMarks');
+      var noMarks = marksOptional(d.standard) &&
+        (d.resultType === 'CGPA' ? !d.cgpa : !d.totalMarks && !d.obtainedMarks);
+      if (noMarks) {
+        // Nothing to check: the achievement itself is the result.
+      } else if (d.resultType === 'CGPA') {
+        var c = num(d.cgpa), s = num(d.cgpaScale);
+        $('cgpaErr').textContent = 'Enter the CGPA.';
+        if (!(c > 0)) bad.push('cgpa');
+        else if (c > s) {
+          $('cgpaErr').textContent = 'Cannot be more than ' + s + '.';
+          bad.push('cgpa');
+        }
+        if (!d.university) bad.push('university');
+        if (d.certPercentage) {
+          var cp = num(d.certPercentage.replace('%', ''));
+          if (!(cp > 0 && cp <= 100)) bad.push('certPercentage');
+        }
+      } else {
+        var t = num(d.totalMarks), o = num(d.obtainedMarks);
+        if (!(t > 0)) bad.push('totalMarks');
+        $('obtainedErr').textContent = 'Enter the marks obtained.';
+        if (!(o >= 0)) bad.push('obtainedMarks');
+        else if (t > 0 && o > t) {
+          $('obtainedErr').textContent = 'Cannot be more than total marks.';
+          bad.push('obtainedMarks');
+        }
       }
       document.querySelectorAll('.f').forEach(function (f) {
         f.classList.toggle('invalid', bad.indexOf(f.dataset.f) >= 0);
@@ -706,6 +832,21 @@
       $('banner').style.display = 'none';
       var d = data();
       d.stream = streamValue();
+      d.resultType = isCgpa() ? 'CGPA' : 'Marks';
+      delete d.rtype;
+      if (d.resultType === 'CGPA') {
+        d.cgpa = $('cgpa').value.trim().replace(',', '.');
+        d.cgpaScale = $('cgpaScale').value;
+        d.university = $('university').value;
+        d.certPercentage = $('certPercentage').value.trim().replace('%', '');
+        // Also as marks out of the scale, so an older copy of the server
+        // (before CGPA) still accepts the submission. Not when a special
+        // achievement is sent without any CGPA.
+        if (d.cgpa) {
+          d.totalMarks = d.cgpaScale;
+          d.obtainedMarks = d.cgpa;
+        }
+      }
       if (!check(d)) return;
       var btn = $('submit');
       btn.disabled = true;
@@ -765,11 +906,21 @@
         ['City', r.city],
         ['Area', r.area],
         ['Standard', STD_LABEL[r.standard] || r.standard],
-        [isDegree(r.standard) ? 'Course' : 'Stream', r.stream],
+        [r.standard === 'Diploma' ? 'Branch' : isDegree(r.standard) ? 'Course' : 'Stream', r.stream],
         ['Academic year', r.academicYear],
         ['School', r.school],
-        ['Marks', marks(r.obtainedMarks) + ' / ' + marks(r.totalMarks)],
-        ['Percentage', r.percentage + '%'],
+        r.totalMarks === '' || r.totalMarks == null
+          ? ['Marks', '']
+          : r.resultType === 'CGPA'
+            ? ['CGPA', marks(r.obtainedMarks) + ' / ' + marks(r.totalMarks)]
+            : ['Marks', marks(r.obtainedMarks) + ' / ' + marks(r.totalMarks)],
+        ['University', r.resultType === 'CGPA' ? r.university : ''],
+        ['Percentage', r.percentage === '' || r.percentage == null ? ''
+          : r.resultType === 'CGPA'
+          ? (r.certPercentage !== '' && r.certPercentage != null
+            ? r.certPercentage + '% (certificate)'
+            : '≈ ' + r.percentage + '%')
+          : r.percentage + '%'],
         ['Mobile No', r.mobile],
         ['Remarks', r.remarks],
         ['Marksheet', r.marksheetUrl ? 'Uploaded ✓' : ''],
@@ -805,7 +956,7 @@
     $('again').addEventListener('click', function () {
       // Keep the family details: the next student is usually a sibling.
       ['firstName', 'dob', 'gender', 'standard', 'school', 'totalMarks',
-       'obtainedMarks', 'remarks'].forEach(function (id) { $(id).value = ''; });
+       'obtainedMarks', 'remarks', 'cgpa', 'certPercentage'].forEach(function (id) { $(id).value = ''; });
       clearFile();
       $('academicYear').selectedIndex = 0;
       showStreams();
@@ -831,14 +982,19 @@
     var DRAFT_FIELDS = ['chulaNo', 'mobile', 'firstName', 'middleName',
       'surname', 'dob', 'gender', 'address1', 'address2', 'city', 'area',
       'standard', 'academicYear', 'stream', 'streamOther', 'school',
-      'totalMarks', 'obtainedMarks', 'remarks'];
+      'totalMarks', 'obtainedMarks', 'remarks', 'cgpa', 'cgpaScale',
+      'university', 'certPercentage'];
 
     function saveDraft() {
       try {
         var f = {};
         DRAFT_FIELDS.forEach(function (id) {
-          if ($(id) && $(id).value) f[id] = $(id).value;
+          if (!$(id) || !$(id).value) return;
+          // "Out of" starts at 10: only a changed one is worth keeping.
+          if (id === 'cgpaScale' && $(id).value === '10') return;
+          f[id] = $(id).value;
         });
+        if (isCgpa()) f.rtype = 'CGPA';
         if (Object.keys(f).length) {
           localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), f: f }));
         } else {
@@ -875,7 +1031,10 @@
           }
         }
       }
-      showPct();
+      if (f.rtype === 'CGPA') {
+        document.querySelector('input[name=rtype][value=CGPA]').checked = true;
+      }
+      showType();
       $('draftNote').style.display = 'block';
     }
 
